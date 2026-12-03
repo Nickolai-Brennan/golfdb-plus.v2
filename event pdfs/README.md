@@ -8,7 +8,7 @@ Open the official publisher links to research tournament setup, agronomy, field 
 | [Sony Open in Hawaii PDF index](2026-sony-open-media-pdf-index.csv) | Event-specific PDF links listed in Tournament Details and Other Information. The manifest records the published link and round where shown. |
 
 | [The RSM Classic PDF index](2026-rsm-classic-media-pdf-index.csv) | 40 distinct URLs across 42 listed round and document placements. Two course-specific hole-location files appear in both the round 1 and round 2 cells. |
-| [Hero World Challenge PDF index](2026-hero-world-challenge-media-pdf-index.csv) | Ten distinct URLs, including Round 1 tee times and nine documents under Other Information. |
+| [Hero World Challenge PDF index](2026-hero-world-challenge-media-pdf-index.csv) | Ten currently listed URLs, including Round 1 tee times and nine documents under Other Information, plus one historical weather URL. |
 
 ## 2026 coverage
 
@@ -18,11 +18,12 @@ The season index covers 49 events. GCSAA has 30 verified PDF URLs across 29 even
 | --- | --- | --- |
 | [Sony Open in Hawaii](https://pgatourmedia.pgatourhq.com/tours/2026/pgatour/sonyopeninhawaii) | Jan 15–18 at Waialae Country Club | 29 URLs. Previously indexed. |
 | [The RSM Classic](https://pgatourmedia.pgatourhq.com/tours/2026/pgatour/thersmclassic) | Nov 19–22 scheduled at Sea Island Golf Club (Seaside and Plantation). [PGA TOUR reported a Nov 23 finish](https://www.pgatour.com/article/news/daily-wrapup/2026/11/23/round-4-the-rsm-classic-fedexcup-fall-finale-scores-leaderboard-monday-finish-2027-pga-tour-cards-aon-next-10). The [GCSAA sheet](https://gcsaa.org/docs/default-source/tournament-fact-sheets/pga-tour/2026/11-19-the-rsm-classic-%28pga-tour%29.pdf?sfvrsn=9f5fa23e_2) covers both courses. | 40 URLs, including 13 under Tournament Details and 27 under Other Information. |
-| [Hero World Challenge](https://pgatourmedia.pgatourhq.com/tours/2026/pgatour/heroworldchallenge) | Dec 3–6 at Albany GC, Bahamas | Ten URLs as of December 2. Round 1 tee times are listed in Tournament Details, and nine PDFs appear under Other Information. Further round documents and a GCSAA sheet are pending. |
+| [Hero World Challenge](https://pgatourmedia.pgatourhq.com/tours/2026/pgatour/heroworldchallenge) | Dec 3–6 at Albany GC, Bahamas | Ten URLs listed as of December 3. Wednesday’s weather link replaced Tuesday’s in the listing. Further round documents and a GCSAA sheet are pending. |
+| [PGA TOUR Q-School Final Stage](https://pgatourmedia.pgatourhq.com/tours/2026/pgatour/pgatourqschoolpresentedbykornferry) | Dec 10–13 in Ponte Vedra Beach, FL. The [official regulations](https://qualifying.pgatourhq.com/static-assets/uploads/2026%20Q-School%20Regulations.pdf#page=3) confirm TPC Sawgrass (Dye’s Valley) and Sawgrass Country Club (East/West). | Event-page PDFs and a GCSAA sheet are pending. |
 
 The date notes also document the difference between the Grant Thornton Invitational’s event week and its [competition schedule](https://grantthorntoninvitational.com/tournament-info/schedule-of-events/).
 
-The media indexes contain 79 distinct PGA TOUR Media PDF URLs across three events. The status `listed_on_official_page` describes link presence on the publisher’s event page. For the RSM and Hero manifests, `section_group` retains the subsection for icon-only links and `venue_scope` records the course when the publisher identifies one. A blank round indicates the page did not assign a round.
+The media indexes contain 80 distinct PGA TOUR Media PDF URLs across three events, including one historical listing. The status `listed_on_official_page` records a link visible at the last event-page review. `previously_listed` preserves a link that was absent from a later review. For the RSM and Hero manifests, `section_group` retains the subsection for icon-only links and `venue_scope` records the course when the publisher identifies one. A blank round indicates the page did not assign a round.
 
 ## Daily workflow
 

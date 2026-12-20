@@ -73,6 +73,16 @@ jobs:
           python -m unittest discover -s tests -p 'test_golfdb_sync.py' -v
           python scripts/golfdb_sync.py --check
 
+      - name: Preserve unmerged source revision signals
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git fetch origin automation/golfdb-state:refs/remotes/origin/automation/golfdb-state 2>/dev/null; then
+            if git show origin/automation/golfdb-state:catalog/snapshots/golfdb-state.json > /tmp/golfdb-previous-snapshot.json 2>/dev/null; then
+              echo "GOLFDB_PREVIOUS_SNAPSHOT=/tmp/golfdb-previous-snapshot.json" >> "$GITHUB_ENV"
+            fi
+          fi
+
       - name: Read Neon catalog and record approved external revision signals
         env:
           NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID || 'royal-hall-66163212' }}

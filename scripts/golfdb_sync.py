@@ -233,6 +233,10 @@ def main() -> int:
         # Never include an exception's database URL or API response body.
         print(f"GolfDB sync failed: {error}", file=sys.stderr)
         return 1
+    except Exception as error:
+        # Driver failures can contain connection details; log only the type.
+        print(f"GolfDB sync failed: {type(error).__name__}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

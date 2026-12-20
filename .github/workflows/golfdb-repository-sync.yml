@@ -30,7 +30,7 @@ on:
       - ingestion_completed
       - model_updated
   workflow_run:
-    workflows: ["Create/Delete Branch for Pull Request"]
+    workflows: ["Create/Delete Branch for Pull Request", "GolfDB+ Numbered Migration Validation"]
     types: [completed]
   push:
     branches: [main]

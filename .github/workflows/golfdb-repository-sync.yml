@@ -1,0 +1,111 @@
+name: GolfDB+ Neon and External Repository Sync
+
+# A dispatch is a *signal* to inspect the database, not permission to write data.
+# Schedule catches missed upstream events. All changes are proposed via a PR.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      source_key:
+        description: "Optional source to record as changed"
+        required: false
+        type: choice
+        options:
+          - neon
+          - google_drive
+          - pgatourpy
+          - pgatourR
+          - pga_tourcast
+          - pga_range_tracker
+          - golfastr
+      revision:
+        description: "Optional source revision (no secrets or raw data)"
+        required: false
+        type: string
+  repository_dispatch:
+    types:
+      - neon_changed
+      - external_source_updated
+      - ingestion_completed
+      - model_updated
+  workflow_run:
+    workflows: ["Create/Delete Branch for Pull Request"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "infrastructure/database/postgresql/migrations/**"
+      - "scripts/golfdb_sync.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golfdb-repository-sync
+  cancel-in-progress: false
+
+jobs:
+  synchronize-catalog:
+    name: Verify Neon state and propose catalog update
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out primary repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PostgreSQL driver
+        run: python -m pip install "psycopg[binary]>=3.2,<4"
+
+      - name: Test sync payload and migration guards
+        run: |
+          python -m unittest discover -s tests -p 'test_golfdb_sync.py' -v
+          python scripts/golfdb_sync.py --check
+
+      - name: Read Neon catalog and record approved external revision signals
+        env:
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID || 'royal-hall-66163212' }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_SYNC_DATABASE_URL: ${{ secrets.NEON_SYNC_DATABASE_URL }}
+        run: python scripts/golfdb_sync.py --snapshot
+
+      - name: Commit metadata snapshot to dedicated bot branch and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add catalog/snapshots/golfdb-state.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes; repository already synchronized."
+            exit 0
+          fi
+
+          # Never push to main or overwrite any human-managed branch.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin automation/golfdb-state:refs/remotes/origin/automation/golfdb-state || true
+          git switch -C automation/golfdb-state
+          git commit -m "chore(catalog): refresh Neon and external source metadata"
+          git push --force-with-lease origin HEAD:refs/heads/automation/golfdb-state
+
+          existing_pr="$(gh pr list --head automation/golfdb-state --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$existing_pr" ]; then
+            gh pr create --base main --head automation/golfdb-state \
+              --title "chore(catalog): sync Neon and external workflow metadata" \
+              --body "Automated metadata-only sync. Review the schema fingerprint, applied migration versions, and upstream revision signals before merging. This PR does not apply SQL migrations, deploy services, or import raw records."
+          else
+            echo "Updated existing catalog PR #$existing_pr."
+          fi

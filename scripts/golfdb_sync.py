@@ -182,11 +182,23 @@ def sync_snapshot(event_name: str, event: dict) -> dict:
     if missing:
         raise RuntimeError(f"Applied Neon migrations missing from GitHub: {missing}")
     previous = {}
-    if SNAPSHOT.exists():
+    # Keep unmerged upstream signals when a second dispatch arrives before
+    # the automation PR has been reviewed and merged.
+    prior = os.environ.get("GOLFDB_PREVIOUS_SNAPSHOT", "")
+    if prior and Path(prior).is_file():
+        previous = json.loads(Path(prior).read_text(encoding="utf-8"))
+    elif SNAPSHOT.exists():
         previous = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    signals = previous.get("external_revision_signals", {})
-    if not isinstance(signals, dict):
-        signals = {}
+    old_signals = previous.get("external_revision_signals", {})
+    if not isinstance(old_signals, dict):
+        old_signals = {}
+    signals = {
+        key: value
+        for key, value in old_signals.items()
+        if key in SOURCE_KEYS
+        and isinstance(value, str)
+        and REVISION_PATTERN.fullmatch(value)
+    }
     signal = dispatch_signal(event_name, event)
     if signal:
         source, revision = signal
